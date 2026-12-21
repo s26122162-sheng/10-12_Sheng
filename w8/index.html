@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聖誕遊樂場 2026 - 聖誕迷你遊戲大廳</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts hỗ trợ tiếng Trung Phồn Thể -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Noto Sans TC"', 'sans-serif'],
+                        body: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        xmas: {
+                            bg: '#0b1f1a',
+                            surface: '#122e26',
+                            card: '#16382e',
+                            red: '#d92626',
+                            redLight: '#ff4d4d',
+                            gold: '#f5c542',
+                            snow: '#f8fafc',
+                            pine: '#1f4d3f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền xanh thông thẫm Giáng Sinh 2026 */
+        body {
+            background: linear-gradient(160deg, #0b1f1a 0%, #122e26 50%, #091714 100%);
+            color: #f8fafc;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas tuyết rơi phủ nhẹ trên nền */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Hiệu ứng chữ phát sáng vàng kim / đỏ Giáng Sinh */
+        .glow-gold {
+            text-shadow: 0 0 10px rgba(245, 197, 66, 0.7), 0 0 22px rgba(245, 197, 66, 0.35);
+        }
+        .glow-red {
+            text-shadow: 0 0 10px rgba(217, 38, 38, 0.75), 0 0 20px rgba(255, 77, 77, 0.35);
+        }
+
+        /* Thẻ trò chơi phong cách Giáng Sinh sang trọng */
+        .xmas-card {
+            background: linear-gradient(145deg, rgba(22, 56, 46, 0.9), rgba(11, 31, 26, 0.95));
+            border: 1px solid rgba(245, 197, 66, 0.28);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+        }
+        .xmas-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(245, 197, 66, 0.85);
+            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 197, 66, 0.22);
+        }
+
+        /* Nút bấm Đỏ Giáng Sinh & Vàng Kim */
+        .btn-xmas-red {
+            background: linear-gradient(90deg, #d92626, #b91c1c);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(217, 38, 38, 0.45);
+            transition: all 0.2s ease;
+        }
+        .btn-xmas-red:hover {
+            background: linear-gradient(90deg, #ef4444, #d92626);
+            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.7);
+            transform: scale(1.03);
+        }
+        .btn-xmas-gold {
+            background: linear-gradient(90deg, #f5c542, #eab308);
+            color: #0b1f1a;
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(245, 197, 66, 0.45);
+            transition: all 0.2s ease;
+        }
+        .btn-xmas-gold:hover {
+            background: linear-gradient(90deg, #fde047, #f5c542);
+            box-shadow: 0 6px 22px rgba(245, 197, 66, 0.75);
+            transform: scale(1.03);
+        }
+
+        /* Hiệu ứng lật thẻ cho game 聖誕記憶翻牌 */
+        .memory-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .memory-card-front {
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            border: 2px solid rgba(245, 197, 66, 0.65);
+            box-shadow: inset 0 0 12px rgba(245, 197, 66, 0.2);
+        }
+        .memory-card-back {
+            background: linear-gradient(135deg, #16382e, #0b1f1a);
+            border: 2px solid #f5c542;
+            box-shadow: 0 0 15px rgba(245, 197, 66, 0.35);
+            transform: rotateY(180deg);
+        }
+        .memory-card.matched .memory-card-back {
+            border-color: #4ade80;
+            box-shadow: 0 0 18px rgba(74, 222, 128, 0.5);
+            background: linear-gradient(135deg, #14532d, #0b1f1a);
+        }
+
+        /* Canvas Snake */
+        #snakeCanvas {
+            background-color: #071512;
+            box-shadow: inset 0 0 25px rgba(245, 197, 66, 0.12), 0 0 20px rgba(217, 38, 38, 0.2);
+            border: 2px solid rgba(245, 197, 66, 0.55);
+            border-radius: 0.75rem;
+            touch-action: none;
+        }
+
+        /* Thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1f1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f4d3f;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f5c542;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Canvas hiệu ứng tuyết rơi -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Nội dung chính nổi lên trên tuyết -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+        <!-- ==================== THANH ĐIỀU HƯỚNG (導覽列) ==================== -->
+        <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0b1f1a]/88 border-b border-xmas-gold/25">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-xmas-red to-red-900 border border-xmas-gold/70 flex items-center justify-center shadow-[0_0_15px_rgba(245,197,66,0.35)] group-hover:scale-105 transition text-xl">
+                        🎄
+                    </div>
+                    <span class="font-display font-black text-xl tracking-wide text-white">
+                        聖誕<span class="text-xmas-gold glow-gold">遊樂場</span> <span class="text-xs font-bold text-xmas-redLight ml-1">2026</span>
+                    </span>
+                </a>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-sm font-bold tracking-wider text-gray-200 hover:text-xmas-gold transition">首頁</a>
+                    <a href="#games" class="text-sm font-bold tracking-wider text-gray-200 hover:text-xmas-gold transition">遊戲大廳</a>
+                    <a href="#leaderboard" class="text-sm font-bold tracking-wider text-gray-200 hover:text-xmas-gold transition">排行榜</a>
+                </nav>
+
+                <!-- Trạng thái & Menu Mobile -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleLeaderboardSection()" class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-xmas-surface border border-xmas-gold/40 text-xs font-bold text-xmas-gold hover:bg-xmas-pine transition">
+                        <span>🏆</span> 排行榜
+                    </button>
+                    <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg bg-xmas-surface border border-xmas-gold/40 text-xmas-gold" aria-label="開啟選單">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Mobile -->
+            <div id="mobileMenu" class="hidden md:hidden bg-[#0e261f] border-b border-xmas-gold/25 px-4 py-3 space-y-2">
+                <a href="#home" class="block py-2 text-sm font-bold text-gray-100 hover:text-xmas-gold">首頁</a>
+                <a href="#games" class="block py-2 text-sm font-bold text-gray-100 hover:text-xmas-gold">遊戲大廳</a>
+                <a href="#leaderboard" class="block py-2 text-sm font-bold text-gray-100 hover:text-xmas-gold">排行榜</a>
+            </div>
+        </header>
+
+        <main class="flex-grow">
+            <!-- ==================== HERO SECTION ==================== -->
+            <section id="home" class="relative pt-14 pb-20 lg:pt-22 lg:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-xmas-surface/90 border border-xmas-gold/50 text-xmas-gold text-xs font-bold tracking-widest mb-6">
+                            <span>❄️</span> 2026 聖誕限定 • 免安裝立即暢玩
+                        </div>
+                        <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl leading-tight text-white mb-6">
+                            歡慶佳節 <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-xmas-gold via-yellow-200 to-red-400 glow-gold">
+                                聖誕遊樂場 2026
+                            </span>
+                        </h1>
+                        <p class="text-gray-200 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                            歡迎來到溫馨華麗的聖誕迷你遊戲大廳！在漫天飛雪的冬夜裡，挑戰你的反應力與記憶力，與好友同樂或對戰聰明 AI，爭奪聖誕排行榜冠軍寶座！
+                        </p>
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <a href="#games" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-xmas-gold font-display text-sm tracking-wider text-center">
+                                🎁 探索遊戲大廳
+                            </a>
+                            <button onclick="openGameModal('snake')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-xmas-red font-display text-sm tracking-wider">
+                                🎄 立即玩貪吃蛇大冒險
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ nổi bật Hero -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative w-full max-w-sm animate-float">
+                            <div class="absolute -inset-1 bg-gradient-to-r from-xmas-red via-xmas-gold to-emerald-500 rounded-2xl blur-lg opacity-40"></div>
+                            <div class="relative xmas-card rounded-2xl p-6 text-center">
+                                <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-xmas-red/30 to-xmas-gold/25 border border-xmas-gold/60 flex items-center justify-center text-4xl shadow-[0_0_20px_rgba(245,197,66,0.3)]">
+                                    🎅
+                                </div>
+                                <span class="text-xs font-bold tracking-widest text-xmas-gold">本週聖誕精選</span>
+                                <h3 class="font-display font-bold text-2xl text-white mt-1 mb-2">3 款經典聖誕小遊戲</h3>
+                                <p class="text-sm text-gray-300 mb-5">支援電腦與手機觸控操作，自動儲存你的最高紀錄。</p>
+                                <div class="grid grid-cols-3 gap-2 pt-4 border-t border-white/15">
+                                    <div>
+                                        <div class="font-display font-black text-xmas-gold text-xl">3</div>
+                                        <div class="text-[11px] text-gray-300">精選遊戲</div>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-black text-red-400 text-xl">AI</div>
+                                        <div class="text-[11px] text-gray-300">雙人/單人</div>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-black text-emerald-400 text-xl">免費</div>
+                                        <div class="text-[11px] text-gray-300">無限暢玩</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 遊戲大廳 (KHO TRÒ CHƠI) ==================== -->
+            <section id="games" class="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <h2 class="font-display font-black text-3xl text-white tracking-wide">
+                            聖誕 <span class="text-xmas-gold glow-gold">遊戲大廳</span>
+                        </h2>
+                        <p class="text-gray-300 mt-2">選擇一款你喜歡的遊戲，立即開啟聖誕挑戰。</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-xmas-gold bg-xmas-surface/90 px-4 py-2 rounded-lg border border-xmas-gold/30">
+                        <span>✨ 你的最高分數將自動儲存於瀏覽器中</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Game 1: 貪吃蛇大冒險 -->
+                    <div class="xmas-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-xmas-red/25 text-red-300 border border-xmas-red/50">
+                                    經典動作
+                                </span>
+                                <span class="text-xs text-gray-300">最高紀錄：<strong id="cardHighSnake" class="text-xmas-gold">0</strong></span>
+                            </div>
+                            <div class="h-36 rounded-xl bg-gradient-to-br from-[#1f0d0d] to-[#0b1f1a] border border-xmas-gold/35 mb-5 flex items-center justify-center relative overflow-hidden">
+                                <div class="text-6xl drop-shadow-[0_0_15px_rgba(245,197,66,0.65)]">🎁</div>
+                                <span class="absolute bottom-2 right-3 text-[11px] font-bold text-xmas-gold/80">吃禮物拿高分</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-2">貪吃蛇大冒險</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed mb-6">
+                                操控發光的聖誕燈串蛇收集柺杖糖與聖誕禮物，避開牆壁與自己的身體，挑戰最高分！
+                            </p>
+                        </div>
+                        <button onclick="openGameModal('snake')" class="w-full py-3 rounded-xl btn-xmas-gold font-display text-sm tracking-wider flex items-center justify-center gap-2">
+                            <span>▶</span> 開始遊戲
+                        </button>
+                    </div>
+
+                    <!-- Game 2: 聖誕井字棋 -->
+                    <div class="xmas-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50">
+                                    策略對戰
+                                </span>
+                                <span class="text-xs text-gray-300">模式：<strong class="text-xmas-gold">單人 / 雙人</strong></span>
+                            </div>
+                            <div class="h-36 rounded-xl bg-gradient-to-br from-[#0e2d24] to-[#0b1f1a] border border-xmas-gold/35 mb-5 flex items-center justify-center relative overflow-hidden">
+                                <div class="text-5xl tracking-widest flex items-center gap-3">
+                                    <span>🎄</span>
+                                    <span class="text-xmas-gold font-bold text-3xl">VS</span>
+                                    <span>🎅</span>
+                                </div>
+                                <span class="absolute bottom-2 right-3 text-[11px] font-bold text-emerald-300/80">3×3 聖誕棋盤</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-2">聖誕井字棋</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed mb-6">
+                                使用聖誕樹 🎄 與聖誕老人 🎅 進行經典井字棋對決！支援挑戰聰明 AI 或與好友雙人同樂。
+                            </p>
+                        </div>
+                        <button onclick="openGameModal('ttt')" class="w-full py-3 rounded-xl btn-xmas-red font-display text-sm tracking-wider flex items-center justify-center gap-2">
+                            <span>▶</span> 開始遊戲
+                        </button>
+                    </div>
+
+                    <!-- Game 3: 聖誕記憶翻牌 -->
+                    <div class="xmas-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-xmas-gold/20 text-xmas-gold border border-xmas-gold/50">
+                                    益智考驗
+                                </span>
+                                <span class="text-xs text-gray-300">最少步數：<strong id="cardHighMemory" class="text-xmas-gold">--</strong></span>
+                            </div>
+                            <div class="h-36 rounded-xl bg-gradient-to-br from-[#2b1f09] to-[#0b1f1a] border border-xmas-gold/35 mb-5 flex items-center justify-center relative overflow-hidden">
+                                <div class="text-6xl drop-shadow-[0_0_15px_rgba(245,197,66,0.6)]">⛄</div>
+                                <span class="absolute bottom-2 right-3 text-[11px] font-bold text-xmas-gold/80">8 組聖誕配對</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-2">聖誕記憶翻牌</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed mb-6">
+                                記住雪人、鈴鐺、麋鹿與聖誕襪的位置，用最少的翻牌次數成功配對所有 8 組聖誕圖案！
+                            </p>
+                        </div>
+                        <button onclick="openGameModal('memory')" class="w-full py-3 rounded-xl btn-xmas-gold font-display text-sm tracking-wider flex items-center justify-center gap-2">
+                            <span>▶</span> 開始遊戲
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 排行榜 (LEADERBOARD) ==================== -->
+            <section id="leaderboard" class="py-14 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="font-display font-black text-3xl text-white tracking-wide">
+                        聖誕 <span class="text-xmas-gold glow-gold">榮譽排行榜</span>
+                    </h2>
+                    <p class="text-gray-300 mt-2">2026 聖誕季本週最高分玩家榜單</p>
+                </div>
+
+                <div class="xmas-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-xmas-surface/95 border-b border-xmas-gold/25 text-xs font-bold tracking-wider text-xmas-gold">
+                                    <th class="py-4 px-5">名次</th>
+                                    <th class="py-4 px-5">玩家暱稱</th>
+                                    <th class="py-4 px-5">擅長遊戲</th>
+                                    <th class="py-4 px-5 text-right">分數</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody" class="divide-y divide-white/10 text-sm">
+                                <!-- 由 JavaScript 動態產生 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== 頁尾 (FOOTER) ==================== -->
+        <footer class="border-t border-xmas-gold/20 bg-[#081713]/95 py-8 px-4 mt-10">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-300">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-xmas-gold">🎄 聖誕遊樂場</span>
+                    <span>© 2026 聖誕遊樂場 • 祝您聖誕快樂</span>
+                </div>
+                <div class="flex gap-6">
+                    <a href="#home" class="hover:text-xmas-gold transition">首頁</a>
+                    <a href="#games" class="hover:text-xmas-gold transition">遊戲大廳</a>
+                    <a href="#leaderboard" class="hover:text-xmas-gold transition">排行榜</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== 遊戲互動視窗 (MODAL) ==================== -->
+    <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5">
+        <div class="relative w-full max-w-2xl bg-[#0e261f] border-2 border-xmas-gold/60 rounded-2xl shadow-[0_0_50px_rgba(245,197,66,0.22)] flex flex-col max-h-[95vh] overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 py-4 bg-xmas-surface border-b border-xmas-gold/25">
+                <div class="flex items-center gap-3">
+                    <span id="modalGameIcon" class="text-2xl">🎄</span>
+                    <h3 id="modalGameTitle" class="font-display font-bold text-lg sm:text-xl text-white tracking-wide">遊戲名稱</h3>
+                </div>
+                <button onclick="closeGameModal()" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-xmas-red text-gray-200 hover:text-white flex items-center justify-center transition font-bold text-lg" aria-label="關閉">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-grow flex flex-col items-center justify-center">
+
+                <!-- 1. GAME: 貪吃蛇大冒險 -->
+                <div id="snakeGameContainer" class="hidden w-full flex-col items-center">
+                    <div class="w-full max-w-[380px] flex justify-between items-center mb-3 px-1">
+                        <div class="bg-xmas-bg px-4 py-1.5 rounded-lg border border-xmas-gold/35 text-sm">
+                            分數：<strong id="snakeScore" class="text-xmas-gold font-display text-base">0</strong>
+                        </div>
+                        <div class="bg-xmas-bg px-4 py-1.5 rounded-lg border border-xmas-red/45 text-sm">
+                            最高紀錄：<strong id="snakeHighScore" class="text-red-300 font-display text-base">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full max-w-[360px] aspect-square">
+                        <canvas id="snakeCanvas" width="360" height="360" class="w-full h-full block"></canvas>
+                        
+                        <!-- Overlay trạng thái -->
+                        <div id="snakeOverlay" class="absolute inset-0 bg-[#071512]/88 backdrop-blur-xs rounded-xl flex flex-col items-center justify-center text-center p-4">
+                            <h4 id="snakeStatusText" class="font-display font-black text-2xl text-xmas-gold glow-gold mb-2">貪吃蛇大冒險</h4>
+                            <p id="snakeSubText" class="text-xs text-gray-200 mb-5">使用方向鍵 / WASD 或下方按鈕操控</p>
+                            <button onclick="startSnakeGame()" class="px-7 py-2.5 rounded-xl btn-xmas-red font-display text-sm tracking-wider">
+                                開始遊戲 / 再玩一次
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 按鈕操控區 (手機適用) -->
+                    <div class="mt-4 grid grid-cols-3 gap-2 w-44 sm:hidden">
+                        <div></div>
+                        <button onclick="changeSnakeDir('UP')" class="h-12 rounded-xl bg-xmas-surface border border-xmas-gold/45 text-xmas-gold font-bold active:bg-xmas-gold active:text-black">▲</button>
+                        <div></div>
+                        <button onclick="changeSnakeDir('LEFT')" class="h-12 rounded-xl bg-xmas-surface border border-xmas-gold/45 text-xmas-gold font-bold active:bg-xmas-gold active:text-black">◀</button>
+                        <button onclick="changeSnakeDir('DOWN')" class="h-12 rounded-xl bg-xmas-surface border border-xmas-gold/45 text-xmas-gold font-bold active:bg-xmas-gold active:text-black">▼</button>
+                        <button onclick="changeSnakeDir('RIGHT')" class="h-12 rounded-xl bg-xmas-surface border border-xmas-gold/45 text-xmas-gold font-bold active:bg-xmas-gold active:text-black">▶</button>
+                    </div>
+                </div>
+
+                <!-- 2. GAME: 聖誕井字棋 -->
+                <div id="tttGameContainer" class="hidden w-full flex-col items-center">
+                    <!-- 選擇模式 -->
+                    <div class="flex flex-wrap justify-center gap-2 mb-4">
+                        <button id="tttModeAI" onclick="setTTTMode('ai')" class="px-4 py-1.5 rounded-lg text-xs font-bold border transition bg-xmas-gold text-xmas-bg border-xmas-gold">
+                            單人模式 (對戰 AI)
+                        </button>
+                        <button id="tttModePVP" onclick="setTTTMode('pvp')" class="px-4 py-1.5 rounded-lg text-xs font-bold border transition bg-xmas-bg text-gray-200 border-white/20">
+                            雙人對戰
+                        </button>
+                    </div>
+
+                    <!-- 戰績統計 -->
+                    <div class="w-full max-w-[320px] grid grid-cols-3 gap-2 mb-4 text-center text-xs">
+                        <div class="bg-xmas-bg p-2 rounded-lg border border-emerald-400/40">
+                            <div class="text-emerald-300 font-bold">🎄 (玩家 1)</div>
+                            <div id="tttScoreX" class="font-display font-bold text-lg text-white">0</div>
+                        </div>
+                        <div class="bg-xmas-bg p-2 rounded-lg border border-white/15">
+                            <div class="text-gray-300 font-bold">平手</div>
+                            <div id="tttScoreDraw" class="font-display font-bold text-lg text-white">0</div>
+                        </div>
+                        <div class="bg-xmas-bg p-2 rounded-lg border border-red-400/40">
+                            <div id="tttLabelO" class="text-red-300 font-bold">🎅 (AI)</div>
+                            <div id="tttScoreO" class="font-display font-bold text-lg text-white">0</div>
+                        </div>
+                    </div>
+
+                    <!-- 回合提示 -->
+                    <div id="tttStatus" class="font-display font-bold text-sm sm:text-base text-xmas-gold mb-3 h-6">
+                        輪到 🎄 了
+                    </div>
+
+                    <!-- 3x3 棋盤 -->
+                    <div id="tttBoard" class="grid grid-cols-3 gap-3 w-full max-w-[300px] aspect-square mb-5">
+                        <!-- 由 JS 產生 -->
+                    </div>
+
+                    <button onclick="resetTTTBoard()" class="px-7 py-2.5 rounded-xl btn-xmas-red font-display text-sm tracking-wider">
+                        重新開始這一局
+                    </button>
+                </div>
+
+                <!-- 3. GAME: 聖誕記憶翻牌 -->
+                <div id="memoryGameContainer" class="hidden w-full flex-col items-center">
+                    <div class="w-full max-w-[380px] flex justify-between items-center mb-4 text-sm">
+                        <div class="bg-xmas-bg px-4 py-1.5 rounded-lg border border-xmas-gold/35">
+                            翻牌次數：<strong id="memoryMoves" class="text-xmas-gold font-display">0</strong>
+                        </div>
+                        <div class="bg-xmas-bg px-4 py-1.5 rounded-lg border border-emerald-400/35">
+                            已配對：<strong id="memoryPairs" class="text-emerald-400 font-display">0/8</strong>
+                        </div>
+                    </div>
+
+                    <div id="memoryGrid" class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-[380px] aspect-square mb-5">
+                        <!-- 由 JS 產生 -->
+                    </div>
+
+                    <div id="memoryWinMsg" class="hidden text-center mb-4 p-3 rounded-xl bg-emerald-900/50 border border-emerald-400/60 w-full max-w-[380px]">
+                        <p class="font-display font-bold text-emerald-300">恭喜過關！聖誕快樂！🎉</p>
+                        <p class="text-xs text-gray-200 mt-1">你總共花了 <span id="memoryFinalMoves" class="text-xmas-gold font-bold"></span> 次翻牌完成配對。</p>
+                    </div>
+
+                    <button onclick="initMemoryGame()" class="px-7 py-2.5 rounded-xl btn-xmas-gold font-display text-sm tracking-wider">
+                        再玩一次
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* ---------- 1. 雪花飄落效果 (Snowfall Canvas) ---------- */
+        const snowCanvas = document.getElementById('snowCanvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeSnowCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeSnowCanvas);
+        resizeSnowCanvas();
+
+        function createSnowflakes() {
+            snowflakes = [];
+            const count = Math.min(80, Math.floor(window.innerWidth / 15));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    radius: Math.random() * 2.5 + 1,
+                    speed: Math.random() * 1.1 + 0.4,
+                    wind: Math.random() * 0.5 - 0.25,
+                    opacity: Math.random() * 0.65 + 0.25
+                });
+            }
+        }
+        createSnowflakes();
+
+        function drawSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowflakes.forEach(flake => {
+                snowCtx.beginPath();
+                snowCtx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(248, 250, 252, ${flake.opacity})`;
+                snowCtx.fill();
+
+                flake.y += flake.speed;
+                flake.x += flake.wind;
+
+                if (flake.y > snowCanvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * snowCanvas.width;
+                }
+                if (flake.x > snowCanvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = snowCanvas.width;
+            });
+            requestAnimationFrame(drawSnow);
+        }
+
+        /* ---------- 2. 手機選單與導覽 ---------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        function toggleLeaderboardSection() {
+            document.getElementById('leaderboard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /* ---------- 3. 紀錄儲存與排行榜 ---------- */
+        function getBestSnake() {
+            return parseInt(localStorage.getItem('xmas_snake_best_2026') || '0', 10);
+        }
+        function getBestMemory() {
+            return localStorage.getItem('xmas_memory_best_2026') || '--';
+        }
+        function updateCardsBestScores() {
+            document.getElementById('cardHighSnake').textContent = getBestSnake();
+            document.getElementById('cardHighMemory').textContent = getBestMemory();
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const userSnakeScore = getBestSnake();
+            const players = [
+                { name: '聖誕老人一號', game: '貪吃蛇大冒險', score: 260 },
+                { name: '麋鹿快遞員', game: '聖誕井字棋', score: 210 },
+                { name: '雪人小隊長', game: '貪吃蛇大冒險', score: 170 },
+                { name: '薑餅人高手', game: '聖誕記憶翻牌', score: 140 },
+                { name: '你（目前最高紀錄）', game: '貪吃蛇大冒險', score: userSnakeScore, isUser: true }
+            ];
+            players.sort((a, b) => b.score - a.score);
+
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+            players.forEach((p, idx) => {
+                const rankDisplay = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const rowClass = p.isUser
+                    ? 'bg-xmas-gold/15 border-l-4 border-xmas-gold'
+                    : 'hover:bg-white/5 transition';
+                tbody.innerHTML += `
+                    <tr class="${rowClass}">
+                        <td class="py-3.5 px-5 font-display font-bold text-white">${rankDisplay}</td>
+                        <td class="py-3.5 px-5 font-bold ${p.isUser ? 'text-xmas-gold' : 'text-gray-100'}">${p.name}</td>
+                        <td class="py-3.5 px-5 text-gray-300">${p.game}</td>
+                        <td class="py-3.5 px-5 text-right font-display font-bold text-emerald-300">${p.score}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        /* ---------- 4. 遊戲視窗控制 (Modal) ---------- */
+        const gameModal = document.getElementById('gameModal');
+        const snakeContainer = document.getElementById('snakeGameContainer');
+        const tttContainer = document.getElementById('tttGameContainer');
+        const memoryContainer = document.getElementById('memoryGameContainer');
+        const modalGameTitle = document.getElementById('modalGameTitle');
+        const modalGameIcon = document.getElementById('modalGameIcon');
+
+        let activeGame = null;
+
+        function openGameModal(gameType) {
+            activeGame = gameType;
+            gameModal.classList.remove('hidden');
+            gameModal.classList.add('flex');
+
+            snakeContainer.classList.add('hidden'); snakeContainer.classList.remove('flex');
+            tttContainer.classList.add('hidden'); tttContainer.classList.remove('flex');
+            memoryContainer.classList.add('hidden'); memoryContainer.classList.remove('flex');
+
+            stopSnakeLoop();
+
+            if (gameType === 'snake') {
+                modalGameTitle.textContent = '貪吃蛇大冒險';
+                modalGameIcon.textContent = '🎁';
+                snakeContainer.classList.remove('hidden');
+                snakeContainer.classList.add('flex');
+                prepareSnakeScreen();
+            } else if (gameType === 'ttt') {
+                modalGameTitle.textContent = '聖誕井字棋';
+                modalGameIcon.textContent = '🎄';
+                tttContainer.classList.remove('hidden');
+                tttContainer.classList.add('flex');
+                resetTTTBoard();
+            } else if (gameType === 'memory') {
+                modalGameTitle.textContent = '聖誕記憶翻牌';
+                modalGameIcon.textContent = '⛄';
+                memoryContainer.classList.remove('hidden');
+                memoryContainer.classList.add('flex');
+                initMemoryGame();
+            }
+        }
+
+        function closeGameModal() {
+            stopSnakeLoop();
+            gameModal.classList.add('hidden');
+            gameModal.classList.remove('flex');
+            activeGame = null;
+        }
+
+        gameModal.addEventListener('click', (e) => {
+            if (e.target === gameModal) closeGameModal();
+        });
+
+        /* ==============================================================
+           GAME 1: 貪吃蛇大冒險 (Christmas Snake)
+        ============================================================== */
+        const snakeCanvas = document.getElementById('snakeCanvas');
+        const snakeCtx = snakeCanvas.getContext('2d');
+        const GRID_SIZE = 18;
+        const TILE_SIZE = snakeCanvas.width / GRID_SIZE;
+
+        let snake = [];
+        let food = { x: 10, y: 10, emoji: '🎁' };
+        const foodEmojis = ['🎁', '🍬', '🍪', '🔔'];
+        let dx = 1, dy = 0;
+        let nextDx = 1, nextDy = 0;
+        let snakeScore = 0;
+        let snakeInterval = null;
+        let isSnakeRunning = false;
+
+        function prepareSnakeScreen() {
+            document.getElementById('snakeHighScore').textContent = getBestSnake();
+            document.getElementById('snakeScore').textContent = '0';
+            document.getElementById('snakeOverlay').classList.remove('hidden');
+            document.getElementById('snakeStatusText').textContent = '貪吃蛇大冒險';
+            document.getElementById('snakeSubText').textContent = '使用方向鍵 / WASD 或下方按鈕操控';
+            drawSnakeGrid();
+        }
+
+        function startSnakeGame() {
+            snake = [
+                { x: 5, y: 9 },
+                { x: 4, y: 9 },
+                { x: 3, y: 9 }
+            ];
+            dx = 1; dy = 0;
+            nextDx = 1; nextDy = 0;
+            snakeScore = 0;
+            isSnakeRunning = true;
+            document.getElementById('snakeScore').textContent = snakeScore;
+            document.getElementById('snakeOverlay').classList.add('hidden');
+            spawnFood();
+
+            stopSnakeLoop();
+            snakeInterval = setInterval(updateSnake, 130);
+        }
+
+        function stopSnakeLoop() {
+            if (snakeInterval) {
+                clearInterval(snakeInterval);
+                snakeInterval = null;
+            }
+            isSnakeRunning = false;
+        }
+
+        function spawnFood() {
+            let valid = false;
+            while (!valid) {
+                food.x = Math.floor(Math.random() * GRID_SIZE);
+                food.y = Math.floor(Math.random() * GRID_SIZE);
+                food.emoji = foodEmojis[Math.floor(Math.random() * foodEmojis.length)];
+                valid = !snake.some(seg => seg.x === food.x && seg.y === food.y);
+            }
+        }
+
+        function changeSnakeDir(dir) {
+            if (!isSnakeRunning) return;
+            if (dir === 'UP' && dy === 0) { nextDx = 0; nextDy = -1; }
+            if (dir === 'DOWN' && dy === 0) { nextDx = 0; nextDy = 1; }
+            if (dir === 'LEFT' && dx === 0) { nextDx = -1; nextDy = 0; }
+            if (dir === 'RIGHT' && dx === 0) { nextDx = 1; nextDy = 0; }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (activeGame !== 'snake' || !isSnakeRunning) return;
+            const key = e.key.toLowerCase();
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+                e.preventDefault();
+            }
+            if (key === 'arrowup' || key === 'w') changeSnakeDir('UP');
+            if (key === 'arrowdown' || key === 's') changeSnakeDir('DOWN');
+            if (key === 'arrowleft' || key === 'a') changeSnakeDir('LEFT');
+            if (key === 'arrowright' || key === 'd') changeSnakeDir('RIGHT');
+        });
+
+        function updateSnake() {
+            dx = nextDx;
+            dy = nextDy;
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+            const hitWall = head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE;
+            const hitSelf = snake.some(seg => seg.x === head.x && seg.y === head.y);
+
+            if (hitWall || hitSelf) {
+                gameOverSnake();
+                return;
+            }
+
+            snake.unshift(head);
+
+            if (head.x === food.x && head.y === food.y) {
+                snakeScore += 10;
+                document.getElementById('snakeScore').textContent = snakeScore;
+                if (snakeScore > getBestSnake()) {
+                    localStorage.setItem('xmas_snake_best_2026', snakeScore);
+                    document.getElementById('snakeHighScore').textContent = snakeScore;
+                    updateCardsBestScores();
+                }
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            drawSnake();
+        }
+
+        function drawSnakeGrid() {
+            snakeCtx.fillStyle = '#071512';
+            snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+            snakeCtx.strokeStyle = 'rgba(245, 197, 66, 0.08)';
+            snakeCtx.lineWidth = 1;
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                snakeCtx.beginPath();
+                snakeCtx.moveTo(i * TILE_SIZE, 0);
+                snakeCtx.lineTo(i * TILE_SIZE, snakeCanvas.height);
+                snakeCtx.stroke();
+                snakeCtx.beginPath();
+                snakeCtx.moveTo(0, i * TILE_SIZE);
+                snakeCtx.lineTo(snakeCanvas.width, i * TILE_SIZE);
+                snakeCtx.stroke();
+            }
+        }
+
+        function drawSnake() {
+            drawSnakeGrid();
+
+            // 繪製聖誕禮物 / 柺杖糖
+            snakeCtx.font = '18px sans-serif';
+            snakeCtx.textAlign = 'center';
+            snakeCtx.textBaseline = 'middle';
+            snakeCtx.fillText(
+                food.emoji,
+                food.x * TILE_SIZE + TILE_SIZE / 2,
+                food.y * TILE_SIZE + TILE_SIZE / 2 + 1
+            );
+
+            // 繪製發光聖誕燈串蛇 (紅黃交替)
+            snake.forEach((seg, index) => {
+                snakeCtx.shadowBlur = index === 0 ? 12 : 6;
+                if (index === 0) {
+                    snakeCtx.fillStyle = '#f5c542';
+                    snakeCtx.shadowColor = '#f5c542';
+                } else if (index % 2 === 0) {
+                    snakeCtx.fillStyle = '#d92626';
+                    snakeCtx.shadowColor = '#d92626';
+                } else {
+                    snakeCtx.fillStyle = '#22c55e';
+                    snakeCtx.shadowColor = '#22c55e';
+                }
+                const pad = 2;
+                snakeCtx.beginPath();
+                snakeCtx.roundRect(
+                    seg.x * TILE_SIZE + pad,
+                    seg.y * TILE_SIZE + pad,
+                    TILE_SIZE - pad * 2,
+                    TILE_SIZE - pad * 2,
+                    5
+                );
+                snakeCtx.fill();
+            });
+            snakeCtx.shadowBlur = 0;
+        }
+
+        function gameOverSnake() {
+            stopSnakeLoop();
+            document.getElementById('snakeStatusText').textContent = '遊戲結束！';
+            document.getElementById('snakeSubText').textContent = `本次共獲得 ${snakeScore} 分`;
+            document.getElementById('snakeOverlay').classList.remove('hidden');
+        }
+
+        /* ==============================================================
+           GAME 2: 聖誕井字棋 (Christmas Tic-Tac-Toe 3x3)
+        ============================================================== */
+        let tttBoardState = Array(9).fill(null);
+        let tttCurrentPlayer = '🎄';
+        let tttMode = 'ai';
+        let tttActive = true;
+        let tttScores = { X: 0, O: 0, Draw: 0 };
+
+        const winPatterns = [
+            [0,1,2], [3,4,5], [6,7,8],
+            [0,3,6], [1,4,7], [2,5,8],
+            [0,4,8], [2,4,6]
+        ];
+
+        function setTTTMode(mode) {
+            tttMode = mode;
+            const btnAI = document.getElementById('tttModeAI');
+            const btnPVP = document.getElementById('tttModePVP');
+            if (mode === 'ai') {
+                btnAI.className = 'px-4 py-1.5 rounded-lg text-xs font-bold border transition bg-xmas-gold text-xmas-bg border-xmas-gold';
+                btnPVP.className = 'px-4 py-1.5 rounded-lg text-xs font-bold border transition bg-xmas-bg text-gray-200 border-white/20';
+                document.getElementById('tttLabelO').textContent = '🎅 (AI)';
+            } else {
+                btnPVP.className = 'px-4 py-1.5 rounded-lg text-xs font-bold border transition bg-xmas-red text-white border-xmas-red';
+                btnAI.className = 'px-4 py-1.5 rounded-lg text-xs font-bold border transition bg-xmas-bg text-gray-200 border-white/20';
+                document.getElementById('tttLabelO').textContent = '🎅 (玩家 2)';
+            }
+            resetTTTBoard();
+        }
+
+        function resetTTTBoard() {
+            tttBoardState = Array(9).fill(null);
+            tttCurrentPlayer = '🎄';
+            tttActive = true;
+            document.getElementById('tttStatus').textContent = '輪到 🎄 了';
+            document.getElementById('tttStatus').className = 'font-display font-bold text-sm sm:text-base text-emerald-300 mb-3 h-6';
+            renderTTTBoard();
+        }
+
+        function renderTTTBoard() {
+            const boardEl = document.getElementById('tttBoard');
+            boardEl.innerHTML = '';
+            tttBoardState.forEach((cell, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'rounded-xl bg-xmas-bg border-2 border-xmas-gold/35 hover:border-xmas-gold hover:bg-xmas-pine/60 flex items-center justify-center text-4xl sm:text-5xl transition active:scale-95';
+                btn.textContent = cell || '';
+                btn.onclick = () => handleTTTClick(idx);
+                boardEl.appendChild(btn);
+            });
+        }
+
+        function handleTTTClick(idx) {
+            if (!tttActive || tttBoardState[idx]) return;
+            makeTTTMove(idx, tttCurrentPlayer);
+
+            if (tttActive && tttMode === 'ai' && tttCurrentPlayer === '🎅') {
+                setTimeout(() => {
+                    if (!tttActive) return;
+                    const aiIdx = getAIMove();
+                    if (aiIdx !== -1) makeTTTMove(aiIdx, '🎅');
+                }, 380);
+            }
+        }
+
+        function makeTTTMove(idx, player) {
+            tttBoardState[idx] = player;
+            renderTTTBoard();
+
+            const winner = checkTTTWinner();
+            if (winner) {
+                tttActive = false;
+                if (winner === 'Draw') {
+                    tttScores.Draw++;
+                    document.getElementById('tttScoreDraw').textContent = tttScores.Draw;
+                    document.getElementById('tttStatus').textContent = '雙方平手！🤝';
+                    document.getElementById('tttStatus').className = 'font-display font-bold text-sm sm:text-base text-xmas-gold mb-3 h-6';
+                } else {
+                    if (winner === '🎄') tttScores.X++; else tttScores.O++;
+                    document.getElementById('tttScoreX').textContent = tttScores.X;
+                    document.getElementById('tttScoreO').textContent = tttScores.O;
+                    document.getElementById('tttStatus').textContent = `${winner} 獲得勝利！🎉`;
+                    document.getElementById('tttStatus').className = 'font-display font-bold text-sm sm:text-base text-xmas-gold glow-gold mb-3 h-6';
+                }
+                return;
+            }
+
+            tttCurrentPlayer = player === '🎄' ? '🎅' : '🎄';
+            document.getElementById('tttStatus').textContent = `輪到 ${tttCurrentPlayer} 了`;
+            document.getElementById('tttStatus').className = tttCurrentPlayer === '🎄'
+                ? 'font-display font-bold text-sm sm:text-base text-emerald-300 mb-3 h-6'
+                : 'font-display font-bold text-sm sm:text-base text-red-300 mb-3 h-6';
+        }
+
+        function checkTTTWinner() {
+            for (const [a, b, c] of winPatterns) {
+                if (tttBoardState[a] && tttBoardState[a] === tttBoardState[b] && tttBoardState[a] === tttBoardState[c]) {
+                    return tttBoardState[a];
+                }
+            }
+            return tttBoardState.every(c => c !== null) ? 'Draw' : null;
+        }
+
+        function getAIMove() {
+            const empty = tttBoardState.map((v, i) => v === null ? i : null).filter(v => v !== null);
+            if (empty.length === 0) return -1;
+
+            for (const i of empty) {
+                tttBoardState[i] = '🎅';
+                if (checkTTTWinner() === '🎅') { tttBoardState[i] = null; return i; }
+                tttBoardState[i] = null;
+            }
+            for (const i of empty) {
+                tttBoardState[i] = '🎄';
+                if (checkTTTWinner() === '🎄') { tttBoardState[i] = null; return i; }
+                tttBoardState[i] = null;
+            }
+            if (tttBoardState[4] === null) return 4;
+            return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        /* ==============================================================
+           GAME 3: 聖誕記憶翻牌 (Christmas Memory Match)
+        ============================================================== */
+        const memorySymbols = ['🎄', '🎅', '🎁', '⛄', '❄️', '🔔', '🦌', '🧦'];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryMoves = 0;
+        let lockBoard = false;
+
+        function initMemoryGame() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            document.getElementById('memoryWinMsg').classList.add('hidden');
+            memoryMoves = 0;
+            matchedPairs = 0;
+            flippedCards = [];
+            lockBoard = false;
+            document.getElementById('memoryMoves').textContent = '0';
+            document.getElementById('memoryPairs').textContent = '0/8';
+
+            memoryCards = [...memorySymbols, ...memorySymbols]
+                .sort(() => Math.random() - 0.5);
+
+            memoryCards.forEach((symbol) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card w-full h-full';
+                card.dataset.symbol = symbol;
+                card.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-front text-xmas-gold text-2xl font-bold">❄️</div>
+                        <div class="memory-card-back text-3xl sm:text-4xl">${symbol}</div>
+                    </div>
+                `;
+                card.addEventListener('click', () => flipMemoryCard(card));
+                grid.appendChild(card);
+            });
+        }
+
+        function flipMemoryCard(card) {
+            if (lockBoard) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memoryMoves').textContent = memoryMoves;
+                checkMemoryMatch();
+            }
+        }
+
+        function checkMemoryMatch() {
+            const [card1, card2] = flippedCards;
+            if (card1.dataset.symbol === card2.dataset.symbol) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                document.getElementById('memoryPairs').textContent = `${matchedPairs}/8`;
+                flippedCards = [];
+
+                if (matchedPairs === 8) {
+                    document.getElementById('memoryFinalMoves').textContent = memoryMoves;
+                    document.getElementById('memoryWinMsg').classList.remove('hidden');
+
+                    const best = localStorage.getItem('xmas_memory_best_2026');
+                    if (!best || memoryMoves < parseInt(best, 10)) {
+                        localStorage.setItem('xmas_memory_best_2026', memoryMoves);
+                        updateCardsBestScores();
+                    }
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 750);
+            }
+        }
+
+        // 初始化雪花效果與排行榜
+        window.onload = () => {
+            drawSnow();
+            updateCardsBestScores();
+        };
+    </script>
+</body>
+</html>
