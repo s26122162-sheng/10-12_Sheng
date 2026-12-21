@@ -253,8 +253,8 @@
                             <a href="#games" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-xmas-gold font-display text-sm tracking-wider text-center">
                                 🎁 探索遊戲大廳
                             </a>
-                            <button onclick="openGameModal('snake')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-xmas-red font-display text-sm tracking-wider">
-                                🎄 立即玩貪吃蛇大冒險
+                            <button onclick="openGameModal('slice')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-xmas-red font-display text-sm tracking-wider">
+                                🍉 立即玩聖誕切水果
                             </button>
                         </div>
                     </div>
@@ -305,25 +305,25 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Game 1: 貪吃蛇大冒險 -->
+                    <!-- Game 1: 聖誕切水果 -->
                     <div class="xmas-card rounded-2xl p-6 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-4">
                                 <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-xmas-red/25 text-red-300 border border-xmas-red/50">
                                     經典動作
                                 </span>
-                                <span class="text-xs text-gray-300">最高紀錄：<strong id="cardHighSnake" class="text-xmas-gold">0</strong></span>
+                                <span class="text-xs text-gray-300">最高紀錄：<strong id="cardHighSlice" class="text-xmas-gold">0</strong></span>
                             </div>
                             <div class="h-36 rounded-xl bg-gradient-to-br from-[#1f0d0d] to-[#0b1f1a] border border-xmas-gold/35 mb-5 flex items-center justify-center relative overflow-hidden">
-                                <div class="text-6xl drop-shadow-[0_0_15px_rgba(245,197,66,0.65)]">🎁</div>
-                                <span class="absolute bottom-2 right-3 text-[11px] font-bold text-xmas-gold/80">吃禮物拿高分</span>
+                                <div class="text-6xl drop-shadow-[0_0_15px_rgba(245,197,66,0.65)]">🍉</div>
+                                <span class="absolute bottom-2 right-3 text-[11px] font-bold text-xmas-gold/80">滑動切開水果</span>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white mb-2">貪吃蛇大冒險</h3>
+                            <h3 class="font-display font-bold text-xl text-white mb-2">聖誕切水果</h3>
                             <p class="text-sm text-gray-300 leading-relaxed mb-6">
-                                操控發光的聖誕燈串蛇收集柺杖糖與聖誕禮物，避開牆壁與自己的身體，挑戰最高分！
+                                滑動滑鼠或手指切開飛起的聖誕水果與禮物，小心避開炸彈 💣，挑戰最高連擊與分數！
                             </p>
                         </div>
-                        <button onclick="openGameModal('snake')" class="w-full py-3 rounded-xl btn-xmas-gold font-display text-sm tracking-wider flex items-center justify-center gap-2">
+                        <button onclick="openGameModal('slice')" class="w-full py-3 rounded-xl btn-xmas-gold font-display text-sm tracking-wider flex items-center justify-center gap-2">
                             <span>▶</span> 開始遊戲
                         </button>
                     </div>
@@ -443,12 +443,39 @@
             <!-- Modal Body -->
             <div class="p-4 sm:p-6 overflow-y-auto flex-grow flex flex-col items-center justify-center">
 
-                <!-- 1. GAME: 貪吃蛇大冒險 -->
-                <div id="snakeGameContainer" class="hidden w-full flex-col items-center">
-                    <div class="w-full max-w-[380px] flex justify-between items-center mb-3 px-1">
-                        <div class="bg-xmas-bg px-4 py-1.5 rounded-lg border border-xmas-gold/35 text-sm">
-                            分數：<strong id="snakeScore" class="text-xmas-gold font-display text-base">0</strong>
+                <!-- 1. GAME: 聖誕切水果 -->
+                <div id="sliceGameContainer" class="hidden w-full flex-col items-center">
+                    <div class="w-full max-w-[380px] flex justify-between items-center mb-3 px-1 text-sm">
+                        <div class="bg-xmas-bg px-3.5 py-1.5 rounded-lg border border-xmas-gold/35">
+                            分數：<strong id="sliceScore" class="text-xmas-gold font-display text-base">0</strong>
                         </div>
+                        <div class="bg-xmas-bg px-3 py-1.5 rounded-lg border border-emerald-400/35">
+                            生命：<strong id="sliceLives" class="text-red-400 font-display text-base">❤️❤️❤️</strong>
+                        </div>
+                        <div class="bg-xmas-bg px-3.5 py-1.5 rounded-lg border border-xmas-red/45">
+                            最高：<strong id="sliceHighScore" class="text-red-300 font-display text-base">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full max-w-[360px] aspect-square">
+                        <canvas id="sliceCanvas" width="360" height="360" class="w-full h-full block rounded-xl border-2 border-xmas-gold/55 bg-[#071512] shadow-[inset_0_0_25px_rgba(245,197,66,0.12),0_0_20px_rgba(217,38,38,0.2)] cursor-crosshair touch-none"></canvas>
+                        
+                        <!-- Overlay trạng thái -->
+                        <div id="sliceOverlay" class="absolute inset-0 bg-[#071512]/88 backdrop-blur-xs rounded-xl flex flex-col items-center justify-center text-center p-4">
+                            <h4 id="sliceStatusText" class="font-display font-black text-2xl text-xmas-gold glow-gold mb-2">聖誕切水果</h4>
+                            <p id="sliceSubText" class="text-xs text-gray-200 mb-3">用滑鼠或手指滑動切開水果，避開炸彈 💣</p>
+                            <div id="sliceFinalStats" class="hidden flex items-center justify-center gap-4 mb-5 text-xs bg-xmas-bg/80 border border-xmas-gold/30 rounded-lg px-4 py-2">
+                                <span>本次分數：<strong id="sliceOverlayScore" class="text-xmas-gold font-display text-sm">0</strong></span>
+                                <span class="text-white/25">|</span>
+                                <span>最高紀錄：<strong id="sliceOverlayBest" class="text-red-300 font-display text-sm">0</strong></span>
+                            </div>
+                            <button id="sliceStartBtn" onclick="startSliceGame()" class="px-7 py-2.5 rounded-xl btn-xmas-red font-display text-sm tracking-wider">
+                                開始遊戲
+                            </button>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-xs text-gray-300 text-center">提示：切到 🎁 獎勵水果可獲得雙倍分數！</p>
+                </div>
                         <div class="bg-xmas-bg px-4 py-1.5 rounded-lg border border-xmas-red/45 text-sm">
                             最高紀錄：<strong id="snakeHighScore" class="text-red-300 font-display text-base">0</strong>
                         </div>
@@ -621,26 +648,26 @@
         }
 
         /* ---------- 3. 紀錄儲存與排行榜 ---------- */
-        function getBestSnake() {
-            return parseInt(localStorage.getItem('xmas_snake_best_2026') || '0', 10);
+        function getBestSlice() {
+            return parseInt(localStorage.getItem('xmas_slice_best_2026') || '0', 10);
         }
         function getBestMemory() {
             return localStorage.getItem('xmas_memory_best_2026') || '--';
         }
         function updateCardsBestScores() {
-            document.getElementById('cardHighSnake').textContent = getBestSnake();
+            document.getElementById('cardHighSlice').textContent = getBestSlice();
             document.getElementById('cardHighMemory').textContent = getBestMemory();
             renderLeaderboard();
         }
 
         function renderLeaderboard() {
-            const userSnakeScore = getBestSnake();
+            const userSliceScore = getBestSlice();
             const players = [
-                { name: '聖誕老人一號', game: '貪吃蛇大冒險', score: 260 },
+                { name: '聖誕老人一號', game: '聖誕切水果', score: 260 },
                 { name: '麋鹿快遞員', game: '聖誕井字棋', score: 210 },
-                { name: '雪人小隊長', game: '貪吃蛇大冒險', score: 170 },
+                { name: '雪人小隊長', game: '聖誕切水果', score: 170 },
                 { name: '薑餅人高手', game: '聖誕記憶翻牌', score: 140 },
-                { name: '你（目前最高紀錄）', game: '貪吃蛇大冒險', score: userSnakeScore, isUser: true }
+                { name: '你（目前最高紀錄）', game: '聖誕切水果', score: userSliceScore, isUser: true }
             ];
             players.sort((a, b) => b.score - a.score);
 
@@ -664,7 +691,7 @@
 
         /* ---------- 4. 遊戲視窗控制 (Modal) ---------- */
         const gameModal = document.getElementById('gameModal');
-        const snakeContainer = document.getElementById('snakeGameContainer');
+        const sliceContainer = document.getElementById('sliceGameContainer');
         const tttContainer = document.getElementById('tttGameContainer');
         const memoryContainer = document.getElementById('memoryGameContainer');
         const modalGameTitle = document.getElementById('modalGameTitle');
@@ -677,18 +704,18 @@
             gameModal.classList.remove('hidden');
             gameModal.classList.add('flex');
 
-            snakeContainer.classList.add('hidden'); snakeContainer.classList.remove('flex');
+            sliceContainer.classList.add('hidden'); sliceContainer.classList.remove('flex');
             tttContainer.classList.add('hidden'); tttContainer.classList.remove('flex');
             memoryContainer.classList.add('hidden'); memoryContainer.classList.remove('flex');
 
-            stopSnakeLoop();
+            stopSliceLoop();
 
-            if (gameType === 'snake') {
-                modalGameTitle.textContent = '貪吃蛇大冒險';
-                modalGameIcon.textContent = '🎁';
-                snakeContainer.classList.remove('hidden');
-                snakeContainer.classList.add('flex');
-                prepareSnakeScreen();
+            if (gameType === 'slice') {
+                modalGameTitle.textContent = '聖誕切水果';
+                modalGameIcon.textContent = '🍉';
+                sliceContainer.classList.remove('hidden');
+                sliceContainer.classList.add('flex');
+                prepareSliceScreen();
             } else if (gameType === 'ttt') {
                 modalGameTitle.textContent = '聖誕井字棋';
                 modalGameIcon.textContent = '🎄';
@@ -702,6 +729,278 @@
                 memoryContainer.classList.add('flex');
                 initMemoryGame();
             }
+        }
+
+        function closeGameModal() {
+            stopSliceLoop();
+            gameModal.classList.add('hidden');
+            gameModal.classList.remove('flex');
+            activeGame = null;
+        }
+
+        gameModal.addEventListener('click', (e) => {
+            if (e.target === gameModal) closeGameModal();
+        });
+
+        /* ==============================================================
+           GAME 1: 聖誕切水果 (Christmas Fruit Slice)
+        ============================================================== */
+        const sliceCanvas = document.getElementById('sliceCanvas');
+        const sliceCtx = sliceCanvas.getContext('2d');
+
+        const sliceFruitTypes = [
+            { emoji: '🍉', points: 10, color: '#ef4444' },
+            { emoji: '🍎', points: 10, color: '#dc2626' },
+            { emoji: '🍊', points: 10, color: '#f97316' },
+            { emoji: '🍓', points: 15, color: '#f43f5e' },
+            { emoji: '🥝', points: 15, color: '#22c55e' },
+            { emoji: '🎁', points: 25, color: '#f5c542' }
+        ];
+
+        let sliceObjects = [];
+        let sliceParticles = [];
+        let sliceTrail = [];
+        let sliceScore = 0;
+        let sliceLives = 3;
+        let isSliceRunning = false;
+        let isPointerDown = false;
+        let sliceRafId = null;
+        let sliceSpawnTimer = null;
+
+        function prepareSliceScreen() {
+            stopSliceLoop();
+            document.getElementById('sliceHighScore').textContent = getBestSlice();
+            document.getElementById('sliceScore').textContent = '0';
+            document.getElementById('sliceLives').textContent = '❤️❤️❤️';
+            document.getElementById('sliceOverlay').classList.remove('hidden');
+            document.getElementById('sliceStatusText').textContent = '聖誕切水果';
+            document.getElementById('sliceSubText').textContent = '用滑鼠或手指滑動切開水果，避開炸彈 💣';
+            document.getElementById('sliceFinalStats').classList.add('hidden');
+            document.getElementById('sliceStartBtn').textContent = '開始遊戲';
+            sliceCtx.fillStyle = '#071512';
+            sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        }
+
+        function startSliceGame() {
+            stopSliceLoop();
+            sliceObjects = [];
+            sliceParticles = [];
+            sliceTrail = [];
+            sliceScore = 0;
+            sliceLives = 3;
+            isSliceRunning = true;
+            document.getElementById('sliceScore').textContent = '0';
+            document.getElementById('sliceLives').textContent = '❤️❤️❤️';
+            document.getElementById('sliceHighScore').textContent = getBestSlice();
+            document.getElementById('sliceOverlay').classList.add('hidden');
+
+            spawnSliceWave();
+            sliceSpawnTimer = setInterval(spawnSliceWave, 1300);
+            sliceLoop();
+        }
+
+        function stopSliceLoop() {
+            isSliceRunning = false;
+            isPointerDown = false;
+            if (sliceRafId !== null) {
+                cancelAnimationFrame(sliceRafId);
+                sliceRafId = null;
+            }
+            if (sliceSpawnTimer !== null) {
+                clearInterval(sliceSpawnTimer);
+                sliceSpawnTimer = null;
+            }
+        }
+
+        function spawnSliceWave() {
+            if (!isSliceRunning) return;
+            const count = Math.random() < 0.45 ? 2 : 1;
+            for (let i = 0; i < count; i++) {
+                const isBomb = Math.random() < 0.2;
+                const info = isBomb
+                    ? { emoji: '💣', points: 0, color: '#94a3b8' }
+                    : sliceFruitTypes[Math.floor(Math.random() * sliceFruitTypes.length)];
+                const x = 45 + Math.random() * (sliceCanvas.width - 90);
+                const y = sliceCanvas.height + 24;
+                const vx = (sliceCanvas.width / 2 - x) * (0.008 + Math.random() * 0.012);
+                const vy = -(9.5 + Math.random() * 2.5);
+                sliceObjects.push({
+                    x, y, vx, vy,
+                    radius: 22,
+                    emoji: info.emoji,
+                    points: info.points,
+                    color: info.color,
+                    isBomb,
+                    sliced: false,
+                    rotation: 0,
+                    rotSpeed: (Math.random() - 0.5) * 0.12
+                });
+            }
+        }
+
+        function getCanvasPos(e) {
+            const rect = sliceCanvas.getBoundingClientRect();
+            const scaleX = sliceCanvas.width / rect.width;
+            const scaleY = sliceCanvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleSlicePoint(x, y) {
+            sliceTrail.push({ x, y, life: 10 });
+            if (sliceTrail.length > 14) sliceTrail.shift();
+
+            for (const obj of sliceObjects) {
+                if (obj.sliced) continue;
+                const dist = Math.hypot(obj.x - x, obj.y - y);
+                if (dist <= obj.radius + 10) {
+                    obj.sliced = true;
+                    createSliceBurst(obj.x, obj.y, obj.color);
+                    if (obj.isBomb) {
+                        gameOverSlice('切到炸彈了！💥');
+                        return;
+                    }
+                    sliceScore += obj.points;
+                    document.getElementById('sliceScore').textContent = sliceScore;
+                    if (sliceScore > getBestSlice()) {
+                        localStorage.setItem('xmas_slice_best_2026', sliceScore);
+                        document.getElementById('sliceHighScore').textContent = sliceScore;
+                        updateCardsBestScores();
+                    }
+                }
+            }
+        }
+
+        function createSliceBurst(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 4;
+                sliceParticles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 3 + Math.random() * 3,
+                    color,
+                    alpha: 1
+                });
+            }
+        }
+
+        sliceCanvas.addEventListener('pointerdown', (e) => {
+            if (!isSliceRunning) return;
+            isPointerDown = true;
+            const pos = getCanvasPos(e);
+            handleSlicePoint(pos.x, pos.y);
+        });
+        sliceCanvas.addEventListener('pointermove', (e) => {
+            if (!isSliceRunning || !isPointerDown) return;
+            const pos = getCanvasPos(e);
+            handleSlicePoint(pos.x, pos.y);
+        });
+        window.addEventListener('pointerup', () => {
+            isPointerDown = false;
+        });
+
+        function updateLivesDisplay() {
+            document.getElementById('sliceLives').textContent = sliceLives > 0 ? '❤️'.repeat(sliceLives) : '💔';
+        }
+
+        function gameOverSlice(reason = '遊戲結束！') {
+            stopSliceLoop();
+            const best = getBestSlice();
+            document.getElementById('sliceStatusText').textContent = reason;
+            document.getElementById('sliceSubText').textContent = '再接再厲，挑戰更高分數吧！';
+            document.getElementById('sliceOverlayScore').textContent = sliceScore;
+            document.getElementById('sliceOverlayBest').textContent = best;
+            document.getElementById('sliceFinalStats').classList.remove('hidden');
+            document.getElementById('sliceStartBtn').textContent = '重新開始';
+            document.getElementById('sliceOverlay').classList.remove('hidden');
+        }
+
+        function sliceLoop() {
+            if (!isSliceRunning) return;
+
+            sliceCtx.fillStyle = '#071512';
+            sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+
+            // 更新與繪製水果 / 炸彈
+            for (let i = sliceObjects.length - 1; i >= 0; i--) {
+                const obj = sliceObjects[i];
+                obj.x += obj.vx;
+                obj.y += obj.vy;
+                obj.vy += 0.24; // 重力
+                obj.rotation += obj.rotSpeed;
+
+                if (!obj.sliced) {
+                    sliceCtx.save();
+                    sliceCtx.translate(obj.x, obj.y);
+                    sliceCtx.rotate(obj.rotation);
+                    sliceCtx.font = '34px sans-serif';
+                    sliceCtx.textAlign = 'center';
+                    sliceCtx.textBaseline = 'middle';
+                    sliceCtx.fillText(obj.emoji, 0, 2);
+                    sliceCtx.restore();
+                }
+
+                // 掉出畫面底部
+                if (obj.y > sliceCanvas.height + 40 && obj.vy > 0) {
+                    if (!obj.sliced && !obj.isBomb) {
+                        sliceLives--;
+                        updateLivesDisplay();
+                        if (sliceLives <= 0) {
+                            gameOverSlice('水果漏接太多了！');
+                            return;
+                        }
+                    }
+                    sliceObjects.splice(i, 1);
+                } else if (obj.sliced) {
+                    sliceObjects.splice(i, 1);
+                }
+            }
+
+            // 繪製爆汁粒子
+            for (let i = sliceParticles.length - 1; i >= 0; i--) {
+                const p = sliceParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.15;
+                p.alpha -= 0.04;
+                if (p.alpha <= 0) {
+                    sliceParticles.splice(i, 1);
+                    continue;
+                }
+                sliceCtx.globalAlpha = p.alpha;
+                sliceCtx.fillStyle = p.color;
+                sliceCtx.beginPath();
+                sliceCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                sliceCtx.fill();
+            }
+            sliceCtx.globalAlpha = 1;
+
+            // 繪製刀光軌跡
+            if (sliceTrail.length > 1) {
+                sliceCtx.strokeStyle = '#f5c542';
+                sliceCtx.lineWidth = 4;
+                sliceCtx.lineCap = 'round';
+                sliceCtx.shadowColor = '#f5c542';
+                sliceCtx.shadowBlur = 10;
+                sliceCtx.beginPath();
+                sliceCtx.moveTo(sliceTrail[0].x, sliceTrail[0].y);
+                for (let i = 1; i < sliceTrail.length; i++) {
+                    sliceCtx.lineTo(sliceTrail[i].x, sliceTrail[i].y);
+                }
+                sliceCtx.stroke();
+                sliceCtx.shadowBlur = 0;
+            }
+            for (let i = sliceTrail.length - 1; i >= 0; i--) {
+                sliceTrail[i].life--;
+                if (sliceTrail[i].life <= 0) sliceTrail.splice(i, 1);
+            }
+
+            sliceRafId = requestAnimationFrame(sliceLoop);
+        }
         }
 
         function closeGameModal() {
@@ -896,6 +1195,11 @@
                     TILE_SIZE - pad * 2,
                     5
                 );
+                snakeCtx.fill();
+            });
+            snakeCtx.shadowBlur = 0;
+        }
+
         function gameOverSnake(isWin = false) {
             stopSnakeLoop();
             const best = getBestSnake();
